@@ -49,6 +49,30 @@ ENVIRONMENT_PATH = Path(
     f"data/traces/{BATCH_NAME}_environment.json"
 )
 
+LLM_REVISION = (
+    "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+)
+
+EMBEDDING_REVISION = (
+    "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+)
+
+HF_CACHE = Path.home() / ".cache/huggingface/hub"
+
+LLM_SNAPSHOT = (
+    HF_CACHE
+    / "models--Qwen--Qwen2.5-1.5B-Instruct"
+    / "snapshots"
+    / LLM_REVISION
+)
+
+EMBEDDING_SNAPSHOT = (
+    HF_CACHE
+    / "models--sentence-transformers--all-MiniLM-L6-v2"
+    / "snapshots"
+    / EMBEDDING_REVISION
+)
+
 FIELDNAMES = [
     # --------------------------------------------------
     # Identity
@@ -350,7 +374,10 @@ def verify_experiment_manifest(dataset):
             MANIFEST_PATH.read_text(encoding="utf-8")
         )
 
-        if existing != manifest:
+        if any(
+            existing.get(key) != value
+            for key, value in manifest.items()
+        ):
             raise RuntimeError(
                 "Experiment configuration or dataset changed. "
                 "Refusing to resume this batch."
@@ -389,14 +416,29 @@ def main():
     verify_experiment_manifest(dataset)
     save_environment_snapshot()
     set_random_seed(RANDOM_SEED)
+    
+    required_files = [
+        LLM_SNAPSHOT / "config.json",
+        EMBEDDING_SNAPSHOT / "modules.json",
+    ]
+
+    for path in required_files:
+        if not path.is_file():
+            raise RuntimeError(
+                f"Required model snapshot file missing: {path}"
+            )
+
+    print("Pinned model snapshots verified.")
 
     print("Loading LLM...")
     llm = LocalLLM(
-        model_name="Qwen/Qwen2.5-1.5B-Instruct"
+        model_name=str(LLM_SNAPSHOT)
     )
 
     print("Loading dense retriever...")
-    retriever = DenseRetriever()
+    retriever = DenseRetriever(
+        model_name=str(EMBEDDING_SNAPSHOT)
+    )
 
     base = HotpotBaseInference(
         llm=llm,

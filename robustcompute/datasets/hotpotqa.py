@@ -14,7 +14,6 @@ class HotpotQADataset:
         dataset = load_dataset(
             "hotpotqa/hotpot_qa",
             "distractor",
-            trust_remote_code=True,
         )
 
         self.data = dataset[split]

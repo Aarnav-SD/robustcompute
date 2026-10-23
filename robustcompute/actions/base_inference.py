@@ -23,6 +23,7 @@ class BaseInference:
     def execute(
         self,
         task: Task,
+        collect_uncertainty: bool = False,
     ) -> ActionResult:
 
         if task.dataset != "gsm8k":
@@ -49,6 +50,7 @@ FINAL_ANSWER: <number>
             task_id=task.task_id,
             action="BASE",
             max_new_tokens=self.max_new_tokens,
+            collect_uncertainty=collect_uncertainty,
         )
 
         result.quality = score_gsm8k(

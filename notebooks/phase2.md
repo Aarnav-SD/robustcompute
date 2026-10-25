@@ -46,3 +46,30 @@ The controller's problem is therefore real:
 $$ \boxed{ \text{Can we identify the 59\% where REASON is worth its cost?} } $$
 
 rather than spending ~458 J of additional GPU inference indiscriminately.
+
+---
+Suppose BASE already produced an answer. The controller now chooses:
+
+$$ a\in\{\text{STOP},\text{REASON},\text{RETRIEVE},...\} $$
+
+STOP means:
+
+$$ \Delta Q_{\text{STOP}}=0 $$
+
+and
+
+$$ C_{\text{STOP}}=0 $$
+
+additional cost.
+
+It is the baseline against which every escalation action must justify itself.
+
+If REASON is predicted to provide:
+
+$$ \widehat{\Delta Q}=0 $$
+
+but costs another 400 J and 7 seconds, why execute it?
+
+You don't.
+
+You choose STOP.

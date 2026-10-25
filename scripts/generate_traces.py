@@ -61,10 +61,11 @@ def main():
 
         output_path=(
             "data/traces/"
-            "gsm8k_base_performance_100_task.csv"
+            "gsm8k_tasks_100_499.csv"
         ),
 
-        limit=100,
+        start_index=100,
+        limit=400,
     )
 
 

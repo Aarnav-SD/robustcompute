@@ -11,7 +11,8 @@ def generate_gsm8k_traces(
     stop_action,
     reason_action,
     output_path: str,
-    limit: int = 20,
+    start_index: int = 0,
+    limit: int | None = 20,
 ):
     """
     Generate counterfactual GSM8K traces.
@@ -29,17 +30,42 @@ def generate_gsm8k_traces(
 
     rows = []
 
-    total = min(
-        limit,
-        len(dataset),
-    )
+    if start_index < 0:
+        raise ValueError(
+            "start_index must be >= 0"
+        )
 
-    for i in range(total):
+    if start_index >= len(dataset):
+        raise ValueError(
+            f"start_index={start_index} is outside "
+            f"dataset of size {len(dataset)}"
+        )
+
+    if limit is None:
+        end_index = len(dataset)
+    else:
+        if limit <= 0:
+            raise ValueError(
+                "limit must be > 0 or None"
+            )
+
+        end_index = min(
+            start_index + limit,
+            len(dataset),
+        )
+
+    total = end_index - start_index
+
+    for position, i in enumerate(
+        range(start_index, end_index),
+        start=1,
+    ):
 
         task = dataset[i]
 
         print(
-            f"\n[{i + 1}/{total}] "
+            f"\n[{position}/{total}] "
+            f"dataset_index={i} | "
             f"{task.task_id}"
         )
 
@@ -330,6 +356,20 @@ def generate_gsm8k_traces(
         }
 
         rows.append(row)
+
+        if len(rows) % 25 == 0:
+            checkpoint_path = (
+                str(
+                    Path(output_path)
+                    .with_suffix("")
+                )
+                + "_checkpoint.csv"
+            )
+
+            save_traces(
+                rows,
+                checkpoint_path,
+            )
 
         # =================================
         # LIVE DIAGNOSTICS

@@ -23,10 +23,14 @@ Configure a remote orchestration service in Settings, or set `ROBUSTCOMPUTE_REMO
 
 ## Navigation
 
-- **Chat** — the intended user workspace; automatic routing is the default.
+- **Chat** — the intended user workspace; chat requires a configured service that advertises `automatic` and is unavailable by default.
 - **Settings** — service endpoint and connection status.
 - **Project research tools** — collapsed links inside Settings to stored application runs and replay.
 
 The ordinary navigation shows only Chat and Settings. The research links are visually de-emphasized, not access-controlled; this local app has no sign-in or user roles.
 
 See the [product audit](docs/product-audit.md), [architecture](docs/software-architecture.md), [API reference](docs/api.md), and [provider and routing integration contract](docs/inference-adapter.md) for scope and limitations.
+
+## Interview preparation
+
+See the [RobustCompute Interview Preparation guide](docs/interview-preparation/README.md) for a source walkthrough, architecture and research explanations, 100 interview questions, debugging scenarios, learning plans, and the [complete printable PDF](docs/interview-preparation/RobustCompute_Complete_Interview_Mastery.pdf).
